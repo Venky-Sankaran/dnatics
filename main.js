@@ -14,6 +14,24 @@
   }, { threshold: 0.12 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
+  // Thread motif: gentle parallax drift (skipped for reduced motion)
+  const threaded = document.querySelectorAll('.threaded');
+  if (threaded.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let ticking = false;
+    const drift = () => {
+      const vh = window.innerHeight;
+      threaded.forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) return;
+        const p = (r.top + r.height / 2 - vh / 2) / vh; // -1..1 around centre
+        el.style.setProperty('--ty', (p * -60).toFixed(1) + 'px');
+      });
+      ticking = false;
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(drift); } }, { passive: true });
+    drift();
+  }
+
   // Hero: quiet neural field
   const canvas = document.getElementById('field');
   if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
