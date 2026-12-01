@@ -111,6 +111,17 @@ h2{font-size:clamp(34px,5vw,64px);line-height:1.06;font-weight:700;letter-spacin
 .card ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
 .card li{font-size:13px;font-weight:500;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#fff}
 
+/* WIDE CARD: agent orchestration */
+.card-wide{grid-column:1/-1;display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:center}
+.card-wide p{max-width:560px}
+.flow{list-style:none;position:relative;display:flex;flex-direction:column;gap:22px;padding-left:34px}
+.flow::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:var(--line)}
+.card .flow li{position:relative;display:flex;flex-direction:column;padding:0;border:0;border-radius:0;background:none;font-size:inherit;font-weight:inherit}
+.flow li::before{content:"";position:absolute;left:-34px;top:6px;width:11px;height:11px;border-radius:50%;background:#fff;border:1.5px solid var(--ink)}
+.flow li.human::before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+.flow b{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.flow span{font-size:14px;color:var(--muted)}
+
 /* DARK / METHOD */
 .dark{background:var(--ink);color:#fff;position:relative;overflow:hidden}
 .dark::before{
@@ -172,6 +183,7 @@ h2{font-size:clamp(34px,5vw,64px);line-height:1.06;font-weight:700;letter-spacin
 
 /* RESPONSIVE */
 @media(max-width:960px){
+  .card-wide{grid-template-columns:1fr;gap:34px}
   .cards{grid-template-columns:1fr}
   .steps{grid-template-columns:repeat(2,1fr);row-gap:40px}
   .split{grid-template-columns:1fr;gap:50px}
