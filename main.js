@@ -32,6 +32,69 @@
     drift();
   }
 
+  // Brochure downloads: record the lead, then release the PDF
+  const modal = document.getElementById('dlModal');
+  if (modal) {
+    const form = document.getElementById('dlForm');
+    const title = document.getElementById('dlTitle');
+    const status = document.getElementById('dlStatus');
+    const submit = document.getElementById('dlSubmit');
+    let current = null;
+    const KEY = 'dnatics.lead';
+    const say = (msg, cls) => { status.textContent = msg; status.className = 'dl-status' + (cls ? ' ' + cls : ''); };
+
+    document.querySelectorAll('.bro').forEach(b => b.addEventListener('click', () => {
+      current = { id: b.dataset.id, name: b.dataset.name, file: b.dataset.file };
+      title.textContent = current.name;
+      say('');
+      try {
+        const s = JSON.parse(localStorage.getItem(KEY) || '{}');
+        ['first', 'last', 'company', 'email'].forEach(k => { if (s[k] && !form.elements[k].value) form.elements[k].value = s[k]; });
+      } catch (e) {}
+      if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
+      form.elements[form.elements.first.value ? 'email' : 'first'].focus();
+    }));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!current) return;
+      const data = Object.fromEntries(new FormData(form).entries());
+      let bad = null;
+      ['first', 'last', 'company', 'email'].forEach(k => {
+        const el = form.elements[k];
+        const ok = k === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((data[k] || '').trim()) : (data[k] || '').trim().length > 0;
+        el.setAttribute('aria-invalid', ok ? 'false' : 'true');
+        if (!ok && !bad) bad = el;
+      });
+      if (bad) { say('Please complete every field with a valid work email.', 'err'); bad.focus(); return; }
+
+      submit.disabled = true; say('Preparing your download...');
+      try {
+        const r = await fetch('/api/download', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ brochure: current.id, first: data.first, last: data.last, company: data.company, email: data.email, website: data.website })
+        });
+        if (!r.ok) {
+          let msg = 'Something went wrong. Please try again.';
+          try { msg = (await r.json()).error || msg; } catch (e) {}
+          throw new Error(msg);
+        }
+        const url = URL.createObjectURL(await r.blob());
+        const a = document.createElement('a');
+        a.href = url; a.download = current.file; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        try { localStorage.setItem(KEY, JSON.stringify({ first: data.first, last: data.last, company: data.company, email: data.email })); } catch (e) {}
+        say('Thank you. Your download has started.', 'ok');
+        setTimeout(() => { if (modal.open) modal.close(); }, 1800);
+      } catch (err) {
+        say(err.message, 'err');
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+
   // Hero: quiet neural field
   const canvas = document.getElementById('field');
   if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
