@@ -421,3 +421,10 @@ a.card.go{display:block}
   .asset-map{grid-template-columns:1fr}
   .panel h3{font-size:28px}
 }
+
+/* highlight: problem items */
+#problem .principles div{position:relative;padding:32px 30px;border-radius:14px;transition:background .35s var(--ease),box-shadow .35s var(--ease),transform .35s var(--ease)}
+#problem .principles div::before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:3px;border-radius:3px;background:var(--accent);transform:scaleY(0);transform-origin:top;transition:transform .45s var(--ease)}
+#problem .principles div:hover,#problem .principles div:focus-within{background:#fff;box-shadow:0 24px 50px -34px rgba(10,10,10,.35);transform:translateX(6px)}
+#problem .principles div:hover::before,#problem .principles div:focus-within::before{transform:scaleY(1)}
+#problem .principles div:hover h3{color:var(--accent)}
